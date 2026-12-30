@@ -32,6 +32,10 @@ pnpm dev                  # أو: pnpm build && pnpm start
 
 للفيديو محلياً: `livekit-server --dev` مع `LIVEKIT_URL=ws://localhost:7880` و`devkey` و`secret`. ولسيرفر حقيقي فيه `livekit.example.yaml`.
 
+### نسخة تجريبية مجانية
+
+`render.yaml` بيشغل المنصة على Render، مع قاعدة بيانات TiDB Cloud Starter وفيديو من LiveKit Cloud. رابط قاعدة البيانات لازم يخلص بـ `?ssl={"rejectUnauthorized":true}`. حساب الإدارة بيتعمل أول تشغيل من متغيرات `ADMIN_*`. الباقة المجانية للتجربة بس: السيرفر بينام بعد 15 دقيقة من غير زوار.
+
 ## الاختبارات
 
 ```bash

@@ -2,6 +2,8 @@ export const ENV = {
   cookieSecret: process.env.JWT_SECRET ?? "",
   databaseUrl: process.env.DATABASE_URL ?? "",
   isProduction: process.env.NODE_ENV === "production",
+  /** عدد البروكسيات قدام السيرفر، عشان نعرف عنوان الزائر الحقيقي. */
+  trustProxy: Number(process.env.TRUST_PROXY ?? 1),
   livekitUrl: process.env.LIVEKIT_URL ?? "",
   livekitKey: process.env.LIVEKIT_API_KEY ?? "",
   livekitSecret: process.env.LIVEKIT_API_SECRET ?? "",

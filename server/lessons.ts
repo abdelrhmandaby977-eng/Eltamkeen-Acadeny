@@ -109,6 +109,9 @@ export async function listOpenSlots(actor: User, studentId: number, now = new Da
   return { teacherName: current?.teacherName ?? null, slots: Array.from(unique).sort((a, b) => a - b).map(t => new Date(t)) };
 }
 
+/** بعد ما ناخد القفل لازم نقرا آخر حالة، مش لقطة من بداية العملية (TiDB بياخد اللقطة من الأول). */
+const FRESH_READS = { isolationLevel: "read committed" } as const;
+
 export async function bookLesson(actor: User, studentId: number, startsAt: Date, now = new Date()) {
   const d = await db();
   try {
@@ -147,7 +150,7 @@ export async function bookLesson(actor: User, studentId: number, startsAt: Date,
       await notify(tx, [teacher.id], "حصة جديدة", `${student.name} حجز حصة ${when}.`);
       await notify(tx, await familyOf(studentId, tx), "تم حجز الحصة", `حصة ${student.name} مع ${teacher.name} ${when}.`);
       return { id: res.insertId, teacherName: teacher.name, startsAt };
-    });
+    }, FRESH_READS);
   } catch (error) {
     if (isDuplicate(error)) throw new UserError("الميعاد ده اتحجز حالاً. اختار ميعاد تاني.");
     throw error;
@@ -261,6 +264,6 @@ export async function releaseStudents(who: { teacherId: number } | { studentId: 
       if (!isTeacher) await notify(tx, [lesson.teacherId], "حصة اتلغت", `الإدارة نقلت الطالب لمعلم تاني. اتلغت حصة ${formatWhen(lesson.startsAt)}.`);
     }
     return open.map(l => l.id);
-  });
+  }, FRESH_READS);
   await Promise.all(closed.map(closeRoom));
 }

@@ -8,7 +8,7 @@ import { closeRoom } from "../rooms";
 import { pushLessonNotifications, registerWhatsapp, whatsappReady } from "../whatsapp";
 import { appRouter } from "../routers";
 import { createContext } from "./context";
-import { assertEnv } from "./env";
+import { assertEnv, ENV } from "./env";
 
 async function sweep() {
   try {
@@ -25,7 +25,7 @@ async function startServer() {
   const app = express();
   const server = createServer(app);
   app.disable("x-powered-by");
-  app.set("trust proxy", 1);
+  app.set("trust proxy", ENV.trustProxy);
   app.use((_req, res, next) => {
     res.set({ "X-Content-Type-Options": "nosniff", "X-Frame-Options": "DENY", "Referrer-Policy": "same-origin", "Permissions-Policy": "camera=(self), microphone=(self)" });
     next();

@@ -1,0 +1,27 @@
+# نسخة تجريبية مجانية على Render. الخطوات في README.
+services:
+  - type: web
+    name: eltamkeen
+    runtime: node
+    plan: free
+    region: frankfurt
+    branch: platform-v1
+    autoDeploy: false
+    buildCommand: npx pnpm@10.4.1 install --frozen-lockfile --prod=false && npx pnpm@10.4.1 build
+    startCommand: npx pnpm@10.4.1 db:push && npx pnpm@10.4.1 admin:create --if-missing && exec node dist/index.js
+    healthCheckPath: /healthz
+    envVars:
+      - { key: NODE_VERSION, value: "22" }
+      - { key: NODE_ENV, value: production }
+      # تقدير من تجارب مستخدمين، مش رقم رسمي من Render. يتراجع بعد أول نشر.
+      - { key: TRUST_PROXY, value: "3" }
+      - { key: DONATIONS_OPEN, value: "false" }
+      - { key: JWT_SECRET, generateValue: true }
+      - { key: DATABASE_URL, sync: false }
+      - { key: LIVEKIT_URL, sync: false }
+      - { key: LIVEKIT_API_KEY, sync: false }
+      - { key: LIVEKIT_API_SECRET, sync: false }
+      - { key: ADMIN_EMAIL, sync: false }
+      - { key: ADMIN_NAME, sync: false }
+      - { key: ADMIN_GENDER, sync: false }
+      - { key: ADMIN_PASSWORD, sync: false }
