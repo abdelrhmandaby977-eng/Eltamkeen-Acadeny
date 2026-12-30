@@ -40,7 +40,7 @@ export const appRouter = router({
     me: publicProcedure.query(({ ctx }) => {
       if (!ctx.user) return null;
       const { id, name, role, gender, accountStatus } = ctx.user;
-      return { id, name, role, gender, accountStatus };
+      return { id, name, role, gender, accountStatus, watchNotice: auth.needsWatchNotice(ctx.user) };
     }),
     login: publicProcedure.input(z.object({ login: z.string().trim().min(3).max(190), password: z.string().min(1).max(200) })).mutation(async ({ ctx, input }) => {
       auth.throttle(`ip:${ctx.req.ip}`, 40, 15 * 60_000);
@@ -61,6 +61,7 @@ export const appRouter = router({
       ctx.res.cookie(COOKIE_NAME, await auth.createSession(user), { ...sessionCookie(), maxAge: SESSION_MS });
       return { ok: true };
     }),
+    ackWatchNotice: protectedProcedure.mutation(({ ctx }) => auth.ackWatchNotice(ctx.user)),
     logout: publicProcedure.mutation(({ ctx }) => {
       ctx.res.clearCookie(COOKIE_NAME, sessionCookie());
       return { success: true } as const;
@@ -96,7 +97,10 @@ export const appRouter = router({
     slots: protectedProcedure.input(z.object({ studentId: id })).query(({ ctx, input }) => lessons.listOpenSlots(ctx.user, input.studentId)),
     book: protectedProcedure.input(z.object({ studentId: id, startsAt: z.date() })).mutation(({ ctx, input }) => lessons.bookLesson(ctx.user, input.studentId, input.startsAt)),
     cancel: protectedProcedure.input(z.object({ lessonId: id, reason: z.string().trim().max(300).optional() })).mutation(({ ctx, input }) => lessons.cancelLesson(ctx.user, input.lessonId, input.reason)),
-    join: protectedProcedure.input(z.object({ lessonId: id })).mutation(({ ctx, input }) => joinRoom(ctx.user, input.lessonId)),
+    join: protectedProcedure.input(z.object({ lessonId: id })).mutation(({ ctx, input }) => {
+      if (auth.needsWatchNotice(ctx.user)) throw new UserError("اقرا التنبيه اللي في صفحتك الرئيسية الأول.");
+      return joinRoom(ctx.user, input.lessonId);
+    }),
   }),
   assistant: router({
     thread: protectedProcedure.query(({ ctx }) => assistant.myThread(ctx.user)),

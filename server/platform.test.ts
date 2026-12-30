@@ -300,6 +300,17 @@ describe.skipIf(!url)("المنصة على قاعدة بيانات حقيقية"
     await expect(caller(u).sponsorship.list()).rejects.toThrow("الصلاحية");
   });
 
+  it("الطالب القاصر يشوف تنبيه المتابعة مرة واحدة قبل أول غرفة", async () => {
+    const g = await person("guardian"); const c = await child(g); const adult = await person("student");
+    expect((await caller(adult).auth.me())?.watchNotice).toBe(false);
+    expect((await caller(c).auth.me())?.watchNotice).toBe(true);
+    await expect(caller(c).lessons.join({ lessonId: 1 })).rejects.toThrow("التنبيه");
+    await caller(c).auth.ackWatchNotice();
+    const after = await row(c.id);
+    expect((await caller(after).auth.me())?.watchNotice).toBe(false);
+    await expect(caller(after).lessons.join({ lessonId: 1 })).rejects.toThrow("خاصة");
+  });
+
   it("تسجيل الخروج يمسح الكوكي", async () => {
     const u = await person("student"); await caller(u).auth.logout();
     expect(cookies.cleared).toBe("eltamkeen_session");

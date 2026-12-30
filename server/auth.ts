@@ -4,7 +4,7 @@ import { eq, sql } from "drizzle-orm";
 import { SignJWT, jwtVerify } from "jose";
 import { teacherProfiles, users, guardianStudentLinks, type User } from "../drizzle/schema";
 import { SESSION_MS } from "../shared/const";
-import { ageOn } from "../shared/time";
+import { ageOn, isMinor } from "../shared/time";
 import { ENV } from "./_core/env";
 import { getDb } from "./db";
 import { UserError } from "./errors";
@@ -117,6 +117,11 @@ export async function addChild(guardian: User, input: { name: string; username: 
     throw error;
   }
 }
+
+/** القاصر حسابه بيعمله ولي أمره، فبنقوله على المتابعة أول ما يدخل بنفسه. */
+export const needsWatchNotice = (user: User) => user.role === "student" && !user.watchNoticeAt && isMinor(user.birthDate);
+export const ackWatchNotice = async (user: User) =>
+  void (await (await getDb())!.update(users).set({ watchNoticeAt: new Date() }).where(eq(users.id, user.id)));
 
 export async function setPassword(userId: number, password: string) {
   const db = await getDb();

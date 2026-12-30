@@ -38,9 +38,14 @@ export default function Portal({ page }: { page: string }) {
   const unread = trpc.platform.notifications.list.useQuery(undefined, { enabled: active, refetchInterval: 30_000 }).data?.filter(n => !n.isRead).length ?? 0;
   const logout = trpc.auth.logout.useMutation({ onSuccess: () => { utils.invalidate(); window.location.href = "/"; } });
 
+  const ack = trpc.auth.ackWatchNotice.useMutation({ onSuccess: () => utils.auth.me.invalidate() });
+
   if (me.isLoading) return <Loading />;
   if (!me.data) return <Redirect to="/login" />;
   const { role, name, id } = me.data;
+  if (me.data.watchNotice) return (
+    <main className="wrap grid min-h-screen max-w-xl place-items-center py-10"><div className="card space-y-4 text-center"><h1 className="text-xl">أهلاً يا {name}</h1><p className="text-lg leading-9">حصصك صوت وصورة مع معلمك. ولأنك أقل من 18 سنة، ولي أمرك ممكن يتابع أي حصة عشان يطمن عليك، من غير ما يظهر في الغرفة.</p><button className="btn-main" disabled={ack.isPending} onClick={() => ack.mutate()}>فهمت</button></div></main>
+  );
   if (!active) return (
     <main className="wrap grid min-h-screen max-w-xl place-items-center py-10"><div className="card space-y-4 text-center"><h1 className="text-xl">طلبك وصل يا {name}</h1><p className="leading-8 text-soft">الإدارة بتراجع مؤهلاتك. لما حسابك يتفعل ادخل تاني وحدد مواعيدك المتاحة، والطلاب هيبدأوا يحجزوا.</p><button className="btn-line" onClick={() => logout.mutate()}>خروج</button></div></main>
   );

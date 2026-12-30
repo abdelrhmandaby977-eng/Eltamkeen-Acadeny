@@ -18,7 +18,7 @@ export default function Children() {
         </li>
       ))}</ul>}
     </Section>
-    <Section title="ضيف ابنك أو بنتك" note="للي أقل من 18 سنة. هيدخل باسم المستخدم وكلمة السر دول.">
+    <Section title="ضيف ابنك أو بنتك" note="للي أقل من 18 سنة. هيدخل باسم المستخدم وكلمة السر دول، وأول مرة هنقوله إنك ممكن تتابع حصصه.">
       <form className="grid gap-5 sm:grid-cols-2" onSubmit={e => {
         e.preventDefault();
         const form = e.currentTarget, v = values(form);

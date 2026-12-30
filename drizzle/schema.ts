@@ -24,6 +24,8 @@ export const users = mysqlTable("users", {
   whatsapp: varchar("whatsapp", { length: 32 }).unique(),
   gender: mysqlEnum("gender", ["male", "female"]).notNull(),
   birthDate: varchar("birthDate", { length: 10 }),
+  /** امتى الطالب القاصر شاف تنبيه متابعة ولي الأمر. */
+  watchNoticeAt: timestamp("watchNoticeAt"),
   accountStatus: mysqlEnum("accountStatus", ["active", "pending", "suspended"]).default("active").notNull(),
   role: mysqlEnum("role", ["admin", "teacher", "guardian", "student"])
     .default("student")
