@@ -1,0 +1,40 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Tajawal", sans-serif;
+  --font-kufi: "Noto Kufi Arabic", "Tajawal", sans-serif;
+  --color-ink: #153f38;
+  --color-soft: #5f7068;
+  --color-deep: #0d4139;
+  --color-brand: #174238;
+  --color-leaf: #2f7463;
+  --color-gold: #efd289;
+  --color-amber: #8f661a;
+  --color-paper: #f9f7ed;
+  --color-line: #e3decd;
+}
+
+@layer base {
+  * { border-color: var(--color-line); }
+  html { scroll-behavior: smooth; }
+  body { @apply bg-paper text-ink font-sans; min-width: 320px; overflow-x: hidden; }
+  h1, h2, h3 { font-family: var(--font-kufi); font-weight: 700; }
+  button:not(:disabled), select:not(:disabled) { cursor: pointer; }
+  :focus-visible { outline: 3px solid #d2a94f; outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+}
+
+@layer components {
+  .wrap { @apply mx-auto w-full max-w-6xl px-4 sm:px-6; }
+  .card { @apply rounded-2xl border bg-white p-5 sm:p-6; }
+  .btn, .btn-main, .btn-gold, .btn-line, .btn-danger { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 py-2 text-base font-bold transition disabled:opacity-50; }
+  .btn-main { @apply bg-brand text-white hover:bg-leaf; }
+  .btn-gold { @apply bg-gold text-brand hover:bg-[#ffe2a0]; }
+  .btn-line { @apply border bg-white text-leaf hover:border-leaf; }
+  .btn-danger { @apply border border-[#e5c4bf] bg-white text-[#a13d33] hover:bg-[#fdf3f1]; }
+  .input { @apply min-h-11 w-full rounded-xl border border-[#cfcab8] bg-white px-3 py-2 text-base outline-none focus:border-leaf focus:ring-2 focus:ring-leaf/25; }
+  .tag { @apply inline-flex items-center rounded-full px-2.5 py-1 text-sm font-bold; }
+  .pattern {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Cg fill='none' stroke='%23efd289' stroke-opacity='.08'%3E%3Crect x='20' y='20' width='32' height='32'/%3E%3Crect x='20' y='20' width='32' height='32' transform='rotate(45 36 36)'/%3E%3C/g%3E%3C/svg%3E");
+  }
+}

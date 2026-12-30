@@ -1,0 +1,29 @@
+name: CI
+on:
+  push: { branches: [main] }
+  pull_request:
+permissions: { contents: read }
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: mariadb:11
+        env: { MARIADB_ROOT_PASSWORD: test, MARIADB_DATABASE: tamkeen_test }
+        ports: ["3306:3306"]
+        options: --health-cmd="healthcheck.sh --connect --innodb_initialized" --health-interval=5s --health-retries=20
+    env:
+      DATABASE_URL: mysql://root:test@127.0.0.1:3306/tamkeen_test
+      TEST_DATABASE_URL: mysql://root:test@127.0.0.1:3306/tamkeen_test
+      TEST_LIVEKIT_URL: ws://127.0.0.1:7880
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: docker run -d --network host livekit/livekit-server --dev
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+      - run: pnpm db:push
+      - run: pnpm test
+      - run: pnpm build
